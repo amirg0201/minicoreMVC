@@ -1,0 +1,111 @@
+<%- include('partials/header') %>
+
+<!-- Card para el Filtro de Fechas -->
+<section class="card animate-fade-in">
+  <h2 class="form-title">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+    Filtro de Rangos de Fecha
+  </h2>
+
+  <% if (error) { %>
+    <div class="alert alert-danger">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <%= error %>
+    </div>
+  <% } %>
+
+  <form action="/" method="GET">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="fecha_inicio">Fecha Inicio</label>
+        <input 
+          type="date" 
+          id="fecha_inicio" 
+          name="fecha_inicio" 
+          value="<%= fechaInicio %>" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="fecha_fin">Fecha Fin</label>
+        <input 
+          type="date" 
+          id="fecha_fin" 
+          name="fecha_fin" 
+          value="<%= fechaFin %>" 
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        Filtrar Envíos
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- Resultados del Reporte -->
+<% if (reporte !== null) { %>
+  <section class="card animate-fade-in" style="animation-delay: 0.1s;">
+    <h2 class="form-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="14" x2="14" y2="14"></line><line x1="11" y1="10" x2="13" y2="10"></line><line x1="12" y1="6" x2="12" y2="6"></line><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path></svg>
+      Costo Total de Envíos por Repartidor
+    </h2>
+
+    <% if (reporte.length === 0) { %>
+      <div class="empty-state">
+        <p>No se encontraron envíos para el período especificado.</p>
+      </div>
+    <% } else { %>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Repartidor</th>
+              <th>Envíos</th>
+              <th>Total kg</th>
+              <th>Zona</th>
+              <th>Tarifa/kg</th>
+              <th>Costo Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% reporte.forEach(row => { %>
+              <tr>
+                <td><strong><%= row.nombre_repartidor %></strong></td>
+                <td class="text-number"><%= row.cantidad_envios %></td>
+                
+                <% if (row.cantidad_envios > 0) { %>
+                  <td class="text-number"><%= row.total_peso.toFixed(1) %> kg</td>
+                  <td>
+                    <span class="badge-zone zone-<%= row.nombre_zona.toLowerCase() %>">
+                      <%= row.nombre_zona %>
+                    </span>
+                  </td>
+                  <td class="text-number">$<%= row.tarifa_por_kg.toFixed(2) %></td>
+                  <td class="text-cost">$<%= row.costo_total.toFixed(2) %></td>
+                <% } else { %>
+                  <td class="text-na">—</td>
+                  <td><span class="badge-zone zone-none">Ninguna</span></td>
+                  <td class="text-na">—</td>
+                  <td class="text-na">No aplica</td>
+                <% } %>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+<% } else { %>
+  <!-- Estado inicial -->
+  <section class="card empty-state animate-fade-in" style="animation-delay: 0.1s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+    <h3>Consulta de Costos por Repartidor</h3>
+    <p>Por favor, ingrese un rango de fechas arriba para calcular la tarifa total de entregas.</p>
+  </section>
+<% } %>
+
+<%- include('partials/footer') %>
